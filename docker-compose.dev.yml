@@ -1,0 +1,17 @@
+services:
+  nest:
+    image: workout-log-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    # container_name: nest-api
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    # environment:
+      # NODE_ENV: development
+    # command: yarn start:dev
+    stdin_open: true
+    tty: true
