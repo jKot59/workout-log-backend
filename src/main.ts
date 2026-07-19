@@ -7,7 +7,7 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe());
   app.enableCors({
-    origin: 'http://localhost:3001',
+    origin: `${process.env.BASE_URL}:3001`,
   });
 
   app.setGlobalPrefix('api');

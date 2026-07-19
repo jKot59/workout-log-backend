@@ -4,7 +4,14 @@
   "name": "Workout Log Backend",
   "dockerComposeFile": "../docker-compose.dev.yml",
   "service": "nest",
-  "workspaceFolder": "/app"
+  "workspaceFolder": "/app",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
 
   // Features to add to the dev container. More info: https://containers.dev/features.
   // "features": {},

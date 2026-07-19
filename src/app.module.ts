@@ -7,12 +7,12 @@ import { EquipmentModule } from './equipment/equipment.module';
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: 'host.docker.internal',
-      // host: 'localhost',
-      port: 5432,
-      username: 'postgres',
-      password: 'postgres',
-      database: 'workout-log',
+      // host: 'host.docker.internal',
+      host: 'postgres',
+      port: Number(process.env.DB_PORT),
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_DATABASE,
       autoLoadEntities: true,
       synchronize: false,
       entities: [Equipment],
