@@ -2,12 +2,13 @@ import { Module } from '@nestjs/common';
 import { Equipment } from './equipment/equipment.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EquipmentModule } from './equipment/equipment.module';
+import { AuthModule } from './auth/auth.module';
+import { User } from './auth/user.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      // host: 'host.docker.internal',
       host: 'postgres',
       port: Number(process.env.DB_PORT),
       username: process.env.DB_USERNAME,
@@ -15,9 +16,9 @@ import { EquipmentModule } from './equipment/equipment.module';
       database: process.env.DB_DATABASE,
       autoLoadEntities: true,
       synchronize: false,
-      entities: [Equipment],
     }),
     EquipmentModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
