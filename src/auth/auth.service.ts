@@ -3,12 +3,15 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { AuthCredentialsDto } from './dto/auth-credentials.dto';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
+import { JwtPayload } from './dto/jwt-payload-interface.dto';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +20,7 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly repository: Repository<User>,
+    private JwtService: JwtService,
   ) {}
 
   async signUp(authCredentialsDto: AuthCredentialsDto) {
@@ -41,6 +45,22 @@ export class AuthService {
       }
 
       throw new InternalServerErrorException();
+    }
+  }
+
+  async signIn(authCredentialsDto: AuthCredentialsDto) {
+    const { username, password } = authCredentialsDto;
+
+    const user = await this.repository.findOne({ where: { username } });
+
+    if (user && (await bcrypt.compare(password, user.password))) {
+      const payload: JwtPayload = { username };
+
+      const accessToken = await this.JwtService.sign(payload);
+
+      return { accessToken };
+    } else {
+      throw new UnauthorizedException('Please check your login credentials');
     }
   }
 }
