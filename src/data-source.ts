@@ -12,7 +12,9 @@ export default new DataSource({
   database: process.env.DB_DATABASE,
 
   entities: [Equipment, User],
-  migrations: ['src/migrations/*.ts', 'dist/migrations/*.js'],
+  migrations: process.env.NODE_ENV === 'production'
+    ? ['dist/migrations/*.js']
+    : ['src/migrations/*.ts'],
 
-  synchronize: false,
+  synchronize: true,
 });

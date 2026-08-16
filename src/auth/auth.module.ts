@@ -11,8 +11,12 @@ import { User } from './user.entity';
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
-      secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: 3600 },
+      secret: process.env.JWT_ACCESS_SECRET,
+      signOptions: { expiresIn: '15m' },
+    }),
+    JwtModule.register({
+      secret: process.env.JWT_REFRESH_SECRET,
+      signOptions: { expiresIn: '7d' },
     }),
     TypeOrmModule.forFeature([User]),
   ],

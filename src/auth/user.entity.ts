@@ -7,4 +7,10 @@ export class User {
 
   @Column()
   password: string;
+
+  @Column()
+  refreshTokenHash?: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  refreshTokenExpiresAt?: Date;
 }
