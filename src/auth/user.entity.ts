@@ -8,9 +8,12 @@ export class User {
   @Column()
   password: string;
 
-  @Column()
-  refreshTokenHash?: string;
+  @Column({ type: 'varchar', nullable: true })
+  refreshTokenHash: string | null;
 
   @Column({ type: 'timestamptz', nullable: true })
-  refreshTokenExpiresAt?: Date;
+  refreshTokenExpiresAt: Date | null;
+
+  @Column({ default: 0 })
+  tokenVersion: number;
 }

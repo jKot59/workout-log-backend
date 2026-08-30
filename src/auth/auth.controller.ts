@@ -1,4 +1,13 @@
-import { Body, Controller, Logger, Post, Res, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Logger,
+  Post,
+  Res,
+  Req,
+  Get,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthCredentialsDto } from './dto/auth-credentials.dto';
 import { AuthService } from './auth.service';
@@ -15,6 +24,7 @@ export class AuthController {
   }
 
   @Post('/signin')
+  @HttpCode(200)
   signIn(
     @Body() authCredentialsDto: AuthCredentialsDto,
     @Res({ passthrough: true }) res: Response,
@@ -27,5 +37,16 @@ export class AuthController {
   refreshToken(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const refreshToken: string = req.cookies?.refreshToken;
     return this.authService.refreshToken(refreshToken, res);
+  }
+
+  @Get('/signout')
+  @HttpCode(200)
+  signOut(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const authHeader = req.headers.authorization;
+    const accessToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.split(' ')[1]
+      : null;
+
+    return this.authService.signOut(accessToken, res);
   }
 }

@@ -12,6 +12,7 @@ import { AuthCredentialsDto } from './dto/auth-credentials.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from './dto/jwt-payload-interface.dto';
+import { Response } from 'express';
 
 @Injectable()
 export class AuthService {
@@ -36,6 +37,7 @@ export class AuthService {
 
     try {
       await this.repository.insert(user);
+      //TODO make signIn after successful signUp
       return { status: 'success' };
     } catch (e: unknown) {
       const error = e as { code: string };
@@ -55,7 +57,7 @@ export class AuthService {
     const user = await this.repository.findOne({ where: { username } });
 
     if (user && (await bcrypt.compare(password, user.password))) {
-      const payload: JwtPayload = { username };
+      const payload: JwtPayload = { username, tokenVersion: user.tokenVersion };
 
       const accessToken = this.JwtService.sign(payload, {
         secret: process.env.JWT_ACCESS_SECRET,
@@ -131,6 +133,49 @@ export class AuthService {
       return { accessToken: newAccessToken };
     } catch (error) {
       throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+  }
+
+  async signOut(accessToken: string | null, res: Response) {
+    this.logger.verbose('accessToken', accessToken);
+    if (!accessToken)
+      throw new UnauthorizedException('Access token is required');
+
+    try {
+      const payload = this.JwtService.verify(accessToken, {
+        secret: process.env.JWT_ACCESS_SECRET,
+      });
+
+      const user = await this.repository.findOne({
+        where: { username: payload.username },
+      });
+
+      if (!user) throw new UnauthorizedException('User not found');
+
+      if (payload.tokenVersion !== user.tokenVersion) {
+        throw new UnauthorizedException('Token already revoked');
+      }
+
+      await this.repository.update(
+        { username: user.username },
+        {
+          refreshTokenHash: null,
+          refreshTokenExpiresAt: null,
+          tokenVersion: user.tokenVersion + 1,
+        },
+      );
+
+      res.clearCookie('refreshToken', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/api/auth/refresh',
+      });
+
+      return { status: 'success', message: 'Signed out successfully' };
+    } catch (error) {
+      this.logger.error('Signout error: ', error);
+      throw new UnauthorizedException('Invalid or expired access token');
     }
   }
 }
