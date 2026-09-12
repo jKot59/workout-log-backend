@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { DataSource } from 'typeorm';
 import { Equipment } from './equipment/equipment.entity';
 import { User } from './auth/user.entity';
+import { Exercise } from './exercises/exercise.entity';
 
 export default new DataSource({
   type: 'postgres',
@@ -11,10 +12,11 @@ export default new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
 
-  entities: [Equipment, User],
-  migrations: process.env.NODE_ENV === 'production'
-    ? ['dist/migrations/*.js']
-    : ['src/migrations/*.ts'],
+  entities: [Equipment, User, Exercise],
+  migrations:
+    process.env.NODE_ENV === 'production'
+      ? ['dist/migrations/*.js']
+      : ['src/migrations/*.ts'],
 
-  synchronize: true,
+  synchronize: false, // false if project uses migrations
 });
