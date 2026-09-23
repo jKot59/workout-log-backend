@@ -1,8 +1,11 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('users')
 export class User {
-  @PrimaryColumn()
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
   username: string;
 
   @Column()
@@ -16,4 +19,7 @@ export class User {
 
   @Column({ default: 0 })
   tokenVersion: number;
+
+  @Column({ type: 'timestamp' })
+  createdAt: Date;
 }

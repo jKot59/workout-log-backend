@@ -57,7 +57,10 @@ export class AuthService {
     const user = await this.repository.findOne({ where: { username } });
 
     if (user && (await bcrypt.compare(password, user.password))) {
-      const payload: JwtPayload = { username, tokenVersion: user.tokenVersion };
+      const payload: JwtPayload = {
+        username,
+        tokenVersion: user.tokenVersion,
+      };
 
       const accessToken = this.JwtService.sign(payload, {
         secret: process.env.JWT_ACCESS_SECRET,
@@ -72,7 +75,7 @@ export class AuthService {
       const salt = await bcrypt.genSalt();
       const refreshTokenHash = await bcrypt.hash(refreshToken, salt);
 
-      await this.repository.update(username, {
+      await this.repository.update(user.id, {
         refreshTokenHash,
         refreshTokenExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       });
@@ -115,7 +118,10 @@ export class AuthService {
       if (!isMatch) throw new UnauthorizedException('Invalid refresh token');
 
       const newAccessToken = this.JwtService.sign(
-        { username: user.username },
+        {
+          username: user.username,
+          tokenVersion: user.tokenVersion,
+        },
         {
           secret: process.env.JWT_ACCESS_SECRET,
           expiresIn: '15m',
