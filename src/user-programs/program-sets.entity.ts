@@ -5,10 +5,10 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ProgramExercises } from './program-exercises.entity';
+import { ExerciseRecords } from './exercise-records.entity';
 
 @Entity()
-export class ProgramSets {
+export class ExerciseSets {
   @PrimaryGeneratedColumn({ type: 'integer' })
   id: number;
 
@@ -18,9 +18,10 @@ export class ProgramSets {
   @Column()
   reps: string;
 
-  @ManyToOne(() => ProgramExercises, (program) => program.programSets, {
+  @ManyToOne(() => ExerciseRecords, (exerciseRecord) => exerciseRecord.exerciseSets, {
     nullable: false,
+    onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'programExerciseId' })
-  programExercises: ProgramExercises;
+  @JoinColumn({ name: 'exerciseRecordId' })
+  exerciseRecord: ExerciseRecords;
 }

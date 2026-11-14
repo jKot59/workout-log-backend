@@ -2,6 +2,7 @@ import { User } from '../auth/user.entity';
 import { Equipment } from '../equipment/equipment.entity';
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -19,16 +20,6 @@ export class UserPrograms {
   @Column()
   name: string;
 
-  // @Column({ type: 'jsonb', nullable: true })
-  // @Column()
-  // exercises: {
-  //   name: string;
-  //   set: {
-  //     date: string;
-  //     reps: (string | undefined)[];
-  //     equipmentList: Equipment[];
-  //   }[];
-  // }[];
   @ManyToOne(() => User, (user) => user.id, { nullable: false })
   @JoinColumn({ name: 'userId' })
   user: User;
@@ -39,7 +30,6 @@ export class UserPrograms {
   )
   programExercises: ProgramExercises[];
 
-  @Column({ type: 'timestamp' })
+  @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 }
-//TODO better idea to store exercises

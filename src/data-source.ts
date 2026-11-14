@@ -4,7 +4,8 @@ import { Equipment } from './equipment/equipment.entity';
 import { Exercise } from './exercises/exercise.entity';
 import { UserPrograms } from './user-programs/user-programs.entity';
 import { ProgramExercises } from './user-programs/program-exercises.entity';
-import { ProgramSets } from './user-programs/program-sets.entity';
+import { ExerciseSets } from './user-programs/program-sets.entity';
+import { ExerciseRecords } from './user-programs/exercise-records.entity';
 import { User } from './auth/user.entity';
 
 export default new DataSource({
@@ -21,7 +22,8 @@ export default new DataSource({
     Exercise,
     UserPrograms,
     ProgramExercises,
-    ProgramSets,
+    ExerciseSets,
+    ExerciseRecords,
   ],
   migrations:
     process.env.NODE_ENV === 'production'
